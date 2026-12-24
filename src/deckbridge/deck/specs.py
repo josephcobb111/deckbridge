@@ -125,6 +125,6 @@ class ChartSpec:
         ).reset_index()
 
         # handle NaN
-        df = df.where(pd.notnull(df), None)
+        df = df.astype(object).where(pd.notnull(df), None)
 
         return df
