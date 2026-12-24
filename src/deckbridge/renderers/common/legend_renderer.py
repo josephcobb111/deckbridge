@@ -31,7 +31,8 @@ LEGEND_STYLE = {
     "line_w": 0.35,
     "line_text_gap": 0.10,
     # Label buffer & fallback font size
-    "label_buffer": 0.12,
+    "label_buffer": 0.22,
+    "textbox_padding": 0.25,  # accounts for default ~0.1" L/R internal margins in PPTX/GSlides text boxes
     "font_size": 12,
 }
 
@@ -390,7 +391,7 @@ def _render_color_legend_pptx(ctx, slot, layout, config):
         text_slot = slot | {
             "x": item_x + text_offset_x,
             "y": row_top,
-            "w": label_w + config["label_buffer"],
+            "w": label_w + config["label_buffer"] + config["textbox_padding"],
             "h": row_h,
         }
 
@@ -458,7 +459,7 @@ def _render_color_legend_gslides(ctx, slot_key, slot, layout, config):
         text_slot = slot | {
             "x": item_x + text_offset_x,
             "y": row_top,
-            "w": label_w + config["label_buffer"],
+            "w": label_w + config["label_buffer"] + config["textbox_padding"],
             "h": row_h,
         }
 
@@ -544,7 +545,7 @@ def _render_dash_legend_pptx(ctx, slot, layout, config):
         text_slot = slot | {
             "x": item_x + text_offset_x,
             "y": row_top,
-            "w": label_w + config["label_buffer"],
+            "w": label_w + config["label_buffer"] + config["textbox_padding"],
             "h": row_h,
         }
 
@@ -616,7 +617,7 @@ def _render_dash_legend_gslides(ctx, slot_key, slot, layout, config):
         text_slot = slot | {
             "x": item_x + text_offset_x,
             "y": row_top,
-            "w": label_w + config["label_buffer"],
+            "w": label_w + config["label_buffer"] + config["textbox_padding"],
             "h": row_h,
         }
 

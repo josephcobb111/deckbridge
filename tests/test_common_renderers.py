@@ -190,6 +190,22 @@ def test_legend_text_width_estimation():
     assert _estimate_text_width("Revenue", 24) == pytest.approx(2 * _estimate_text_width("Revenue", 12))
 
 
+def test_legend_textbox_accounts_for_internal_margins(sample_theme):
+    """Legend text boxes include extra width so default PPTX/GSlides L/R margins don't wrap labels."""
+    slot = {"x": 6.5, "y": 6.8, "w": 6.5, "h": 0.6}
+    slide_data = {"color_legend": [{"name": "Revenue", "color": "#C00000"}], "dash_legend": [{"name": "Cost", "color": "#000000"}]}
+    ctx_gs = RenderContext(backend="gslides", layout_spec=LAYOUTS["one_chart"], theme=sample_theme, page_id="p0")
+    render_color_legend(ctx_gs, "color_legend", slot, slide_data)
+    render_dash_legend(ctx_gs, "dash_legend", slot, slide_data)
+
+    create_shapes = [r["createShape"] for r in ctx_gs.create_text_requests if "createShape" in r]
+    assert len(create_shapes) == 2
+    rev_w_in = create_shapes[0]["elementProperties"]["size"]["width"]["magnitude"] / 914400
+    cost_w_in = create_shapes[1]["elementProperties"]["size"]["width"]["magnitude"] / 914400
+    assert rev_w_in >= _estimate_text_width("Revenue", 12) + 0.4
+    assert cost_w_in >= _estimate_text_width("Cost", 12) + 0.4
+
+
 def test_legend_autosize_alignment_and_adaptive_rows(caplog):
     """Legend layout auto-sizes, aligns to slot bounds, adapts row count, and warns on overflow."""
     items_short = [{"name": "A"}, {"name": "B"}, {"name": "C"}]
