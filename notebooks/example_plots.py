@@ -2,6 +2,8 @@
 
 import pandas as pd
 
+from deckbridge.auth.session import create_gslides_session
+from deckbridge.backends.gslides_backend import GSlidesBackend
 from deckbridge.backends.pptx_backend import PPTXBackend
 from deckbridge.deck.blocks import ChartBlock
 from deckbridge.deck.deck import Deck
@@ -9,7 +11,7 @@ from deckbridge.deck.specs import ChartSpec
 
 
 def main():
-    """Build example.pptx with the mock data and layouts from python-pptx-helper."""
+    """Build example.pptx and a Google Slides deck from python-pptx-helper's mock data."""
     mock_data = pd.DataFrame(
         {
             "metric_1_values": [2.5, -3.6, 5, 5.7, -6.7, 4.7, 5.7, 6.7],
@@ -94,6 +96,9 @@ def main():
         )
 
     deck.render(PPTXBackend("example.pptx"))
+
+    session = create_gslides_session("Example Plots")
+    deck.render(GSlidesBackend(**session))
 
 
 if __name__ == "__main__":
