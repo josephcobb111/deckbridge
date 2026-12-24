@@ -86,10 +86,10 @@ def main():
             "color_legend": {
                 "type": "color_legend",
                 "style_key": "color_legend",
-                "x": 7.5,
-                "y": 6.85,
-                "w": 2.0,
-                "h": 1.0,
+                "x": 6.5,
+                "y": 6.8,
+                "w": 6.5,
+                "h": 0.6,
             },
             "dash_legend": {
                 "type": "dash_legend",

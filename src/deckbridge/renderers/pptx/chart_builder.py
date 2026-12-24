@@ -145,7 +145,6 @@ class PPTXChartBuilder:
         """
         if chart.chart_type == self._map_chart_type("scatter"):
             for s in chart.series:
-                s.format.line.visible = False
                 s.format.line.fill.background()
 
     def _set_chart_title(self, chart, chart_theme, block):

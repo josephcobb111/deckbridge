@@ -164,7 +164,7 @@ class GSlidesRenderer:
         """
         if service == "sheets":
             self.sheets.spreadsheets().batchUpdate(spreadsheetId=_id, body={"requests": requests}).execute()
-        if service == "sheets_values":
+        elif service == "sheets_values":
             self.sheets.spreadsheets().values().batchUpdate(
                 spreadsheetId=self.spreadsheet_id, body={"valueInputOption": "RAW", "data": requests}
             ).execute()
