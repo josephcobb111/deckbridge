@@ -184,7 +184,7 @@ class SheetsChartBuilder:
             if block.chart.chart_type == "line":
                 api_spec["basicChart"]["series"][i]["lineStyle"] = {
                     "type": GSHEETS_CHART_DASH_MAP[resolve_series_dash(block.chart.series[i], chart_theme)],
-                    "width": resolve_series_width(block.chart.series[i], chart_theme),
+                    "width": max(1, round(resolve_series_width(block.chart.series[i], chart_theme))),
                 }
 
         requests = [

@@ -64,7 +64,14 @@ def test_sheets_chart_builder_create_and_style(sample_wide_df, sample_theme):
     assert basic_chart["stackedType"] == "STACKED"
     assert basic_chart["series"][0]["targetAxis"] == "BOTTOM_AXIS"
 
-    line_spec = ChartSpec("line", sample_wide_df, "quarter", y=["revenue"], value_axis_range=(0, 50), show_data_labels=True)
+    line_spec = ChartSpec(
+        "line",
+        sample_wide_df,
+        "quarter",
+        series=[{"column": "revenue", "name": "Revenue", "line_width": 2.25}],
+        value_axis_range=(0, 50),
+        show_data_labels=True,
+    )
     line_block = ChartBlock(chart=line_spec, chart_title="Line", chart_subtitle="Sub")
     chart_theme = sample_theme["chart"]["default"]
     chart_theme["chart_title"]["has_title"] = True
@@ -78,7 +85,9 @@ def test_sheets_chart_builder_create_and_style(sample_wide_df, sample_theme):
     assert api_spec["basicChart"]["legendPosition"] == "NO_LEGEND"
     assert api_spec["basicChart"]["axis"][0]["viewWindowOptions"] == {"viewWindowMin": 0, "viewWindowMax": 100}
     assert "dataLabel" in api_spec["basicChart"]["series"][0]
-    assert "lineStyle" in api_spec["basicChart"]["series"][0]
+    line_style = api_spec["basicChart"]["series"][0]["lineStyle"]
+    assert isinstance(line_style["width"], int)
+    assert line_style["width"] == 2
 
 
 def test_slides_chart_embedder():
