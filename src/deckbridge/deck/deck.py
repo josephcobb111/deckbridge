@@ -68,6 +68,7 @@ class Deck:
         deck_title=None,
         deck_author=None,
         slide_title=None,
+        section_body=None,
         content=None,
         color_legend=None,
         dash_legend=None,
@@ -84,6 +85,7 @@ class Deck:
             deck_title: Title of the overall deck (optional).
             deck_author: Author name for the deck (optional).
             slide_title: Title for the individual slide (optional).
+            section_body: Body text for section title slides (optional).
             content: List of slide content items. If omitted an empty list is
                 used.
             color_legend: List of colour legend entries; defaults to an empty
@@ -103,6 +105,7 @@ class Deck:
                 "deck_title": deck_title,
                 "deck_author": deck_author,
                 "slide_title": slide_title,
+                "section_body": section_body,
                 "content": content or [],
                 "color_legend": color_legend or [],
                 "dash_legend": dash_legend or [],
@@ -116,7 +119,9 @@ class Deck:
 
         The function looks for items containing a ``"chart"`` key and selects a
         layout name accordingly. Supported defaults are ``"title_slide"`` for
-        empty content, ``"one_chart"``, ``"two_chart"`` and ``"three_chart"``.
+        empty content, and ``"one_chart"``, ``"two_chart"``, ``"three_chart"``,
+        ``"four_chart"``, ``"five_chart"``, ``"six_chart"``, ``"eight_chart"``,
+        and ``"ten_chart"``.
 
         Args:
             content: List of content dictionaries for a slide.
@@ -132,13 +137,19 @@ class Deck:
             return "title_slide"
 
         n = len([_item for _item in content if "chart" in _item])
+        layout_map = {
+            1: "one_chart",
+            2: "two_chart",
+            3: "three_chart",
+            4: "four_chart",
+            5: "five_chart",
+            6: "six_chart",
+            8: "eight_chart",
+            10: "ten_chart",
+        }
 
-        if n == 1:
-            return "one_chart"
-        elif n == 2:
-            return "two_chart"
-        elif n == 3:
-            return "three_chart"
+        if n in layout_map:
+            return layout_map[n]
 
         raise ValueError(f"No default layout for {n} charts")
 

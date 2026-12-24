@@ -1,3 +1,5 @@
+import copy
+
 import pandas as pd
 
 from deckbridge.auth.session import create_gslides_session
@@ -6,14 +8,11 @@ from deckbridge.backends.pptx_backend import PPTXBackend
 from deckbridge.deck.blocks import ChartBlock
 from deckbridge.deck.deck import Deck, DeckConfig
 from deckbridge.deck.specs import ChartSpec
-
-from deckbridge.themes.default import THEME
 from deckbridge.layouts.registry import LAYOUTS
-from deckbridge.deck.specs import LayoutSpec
+from deckbridge.themes.default import THEME
 
 
 def main():
-
     df = pd.DataFrame(
         {
             "month": ["Jan", "Feb", "Mar", "Apr"],
@@ -22,91 +21,13 @@ def main():
         }
     )
 
-    custom_theme = THEME
+    custom_theme = copy.deepcopy(THEME)
     custom_theme["slots"]["deck_title"]["font_size"] = 44
-    custom_theme["chart"]["layouts"]["four_chart"] = {
-        "chart_title": {"font_size": 12},
-        "chart_subtitle": {"font_size": 10},
-    }
-
-    custom_layouts = LAYOUTS
-    custom_layouts["four_chart"] = LayoutSpec(
-        name="four_chart",
-        slots={
-            # Slide title
-            "slide_title": {"type": "text", "x": 0.5, "y": 0.1, "w": 12.5, "h": 0.8},
-            # Chart 1
-            "chart_1": {"type": "chart", "x": 0.5, "y": 1.6, "w": 3.13, "h": 5.25},
-            "chart_1_title": {
-                "type": "text",
-                "content_type": "chart_title",
-                "style_key": "chart_title",
-                "source": "chart_1",
-                "x": 0.5,
-                "y": 1.1,
-                "w": 3.13,
-                "h": 0.5,
-            },
-            # Chart 2
-            "chart_2": {"type": "chart", "x": 3.63, "y": 1.6, "w": 3.13, "h": 5.25},
-            "chart_2_title": {
-                "type": "text",
-                "content_type": "chart_title",
-                "style_key": "chart_title",
-                "source": "chart_2",
-                "x": 3.63,
-                "y": 1.1,
-                "w": 3.13,
-                "h": 0.5,
-            },
-            # Chart 3
-            "chart_3": {"type": "chart", "x": 6.76, "y": 1.6, "w": 3.13, "h": 5.25},
-            "chart_3_title": {
-                "type": "text",
-                "content_type": "chart_title",
-                "style_key": "chart_title",
-                "source": "chart_3",
-                "x": 6.76,
-                "y": 1.1,
-                "w": 3.13,
-                "h": 0.5,
-            },
-            # Chart 4
-            "chart_4": {"type": "chart", "x": 9.89, "y": 1.6, "w": 3.13, "h": 5.25},
-            "chart_4_title": {
-                "type": "text",
-                "content_type": "chart_title",
-                "style_key": "chart_title",
-                "source": "chart_4",
-                "x": 9.89,
-                "y": 1.1,
-                "w": 3.13,
-                "h": 0.5,
-            },
-            "color_legend": {
-                "type": "color_legend",
-                "style_key": "color_legend",
-                "x": 6.5,
-                "y": 6.8,
-                "w": 6.5,
-                "h": 0.6,
-            },
-            "dash_legend": {
-                "type": "dash_legend",
-                "style_key": "dash_legend",
-                "x": 11,
-                "y": 1.0,
-                "w": 2.0,
-                "h": 0.8,
-            },
-            "notes": {"type": "text", "x": 0.5, "y": 6.85, "w": 12.5, "h": 0.4},
-        },
-    )
 
     deck = Deck(
         config=DeckConfig(
             theme=custom_theme,
-            layouts=custom_layouts,
+            layouts=LAYOUTS,
         )
     )
 
@@ -515,6 +436,64 @@ def main():
         content={
             "chart_1": ChartBlock(chart=chart11),
         },
+    )
+
+    # -----------------------
+    # Additional layouts
+    # -----------------------
+    deck.add_slide(
+        layout="section_title_slide",
+        slide_title="Additional Layouts Demo",
+        section_body="Stacked and grid chart layouts (2 stacked through 10-chart).",
+    )
+
+    def _make_grid_content(n):
+        return {
+            f"chart_{i}": ChartBlock(
+                chart=chart1 if i % 2 == 1 else chart2,
+                chart_title=f"Chart {i}",
+                value_axis_title="Value",
+                category_axis_title="Month",
+            )
+            for i in range(1, n + 1)
+        }
+
+    deck.add_slide(
+        slide_title="Two Chart Stacked",
+        layout="two_chart_stacked",
+        content=_make_grid_content(2),
+    )
+
+    deck.add_slide(
+        slide_title="Three Chart Stacked",
+        layout="three_chart_stacked",
+        content=_make_grid_content(3),
+    )
+
+    deck.add_slide(
+        slide_title="Four Chart Stacked (2x2)",
+        layout="four_chart_stacked",
+        content=_make_grid_content(4),
+    )
+
+    deck.add_slide(
+        slide_title="Five Chart Layout (inferred)",
+        content=_make_grid_content(5),
+    )
+
+    deck.add_slide(
+        slide_title="Six Chart Layout (inferred)",
+        content=_make_grid_content(6),
+    )
+
+    deck.add_slide(
+        slide_title="Eight Chart Layout (inferred)",
+        content=_make_grid_content(8),
+    )
+
+    deck.add_slide(
+        slide_title="Ten Chart Layout (inferred)",
+        content=_make_grid_content(10),
     )
 
     # -----------------------
