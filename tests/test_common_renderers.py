@@ -217,23 +217,24 @@ def test_legend_autosize_alignment_and_adaptive_rows(caplog):
 
     short_layout = _compute_legend_layout(items_short, wide_slot, cfg, cfg["box_size"], cfg["swatch_text_gap"])
     long_layout = _compute_legend_layout(items_long, wide_slot, cfg, cfg["box_size"], cfg["swatch_text_gap"])
-    assert short_layout["rows"] == 1
+    assert short_layout["rows"] == 2
+    assert short_layout["box_h"] <= wide_slot["h"]
     assert long_layout["box_w"] > short_layout["box_w"]
     # Right-justified to slot["x"] + slot["w"]
     assert short_layout["box_x"] + short_layout["box_w"] == pytest.approx(wide_slot["x"] + wide_slot["w"])
 
     # Narrow slot wraps adaptively to multiple rows
     wrapped = _compute_legend_layout(items_short, narrow_slot, cfg, cfg["box_size"], cfg["swatch_text_gap"])
-    assert wrapped["rows"] >= 1
+    assert wrapped["rows"] >= 2
     left_layout = _compute_legend_layout(items_short, wide_slot, {**cfg, "align": "left"}, cfg["box_size"], cfg["swatch_text_gap"])
     center_layout = _compute_legend_layout(items_short, wide_slot, {**cfg, "align": "center"}, cfg["box_size"], cfg["swatch_text_gap"])
     assert left_layout["box_x"] == pytest.approx(wide_slot["x"])
     assert center_layout["box_x"] == pytest.approx(wide_slot["x"] + (wide_slot["w"] - center_layout["box_w"]) / 2)
 
-    # Adaptive wrapping triggers when items don't fit in 1 row
+    # Adaptive wrapping expands beyond 2 rows when items don't fit in 2 rows
     many_items = [{"name": f"Series {i} Long"} for i in range(6)]
-    adaptive = _compute_legend_layout(many_items, {"x": 5.0, "y": 6.5, "w": 4.5, "h": 1.0}, cfg, cfg["box_size"], cfg["swatch_text_gap"])
-    assert adaptive["rows"] > 1
+    adaptive = _compute_legend_layout(many_items, {"x": 5.0, "y": 6.5, "w": 3.5, "h": 1.0}, cfg, cfg["box_size"], cfg["swatch_text_gap"])
+    assert adaptive["rows"] > 2
 
     # Explicit max_rows overrides adaptive choice
     explicit = _compute_legend_layout(

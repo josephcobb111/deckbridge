@@ -13,11 +13,11 @@ LOGGER = logging.getLogger(__name__)
 LEGEND_STYLE = {
     # Layout
     "max_rows": None,  # None enables adaptive row count based on slot size
-    "min_rows": 1,
-    "row_h": 0.24,
+    "min_rows": 2,
+    "row_h": 0.22,
     "col_gap": 0.22,
     "padding_x": 0.12,
-    "padding_y": 0.08,
+    "padding_y": 0.06,
     "align": "right",
     # Border (transparent fill so text rendered before legend shapes stays visible in GSlides)
     "border": True,
