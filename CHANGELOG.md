@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0
+
+## What's Changed
+* Fix typo setting value axis `major_unit` in `PPTXChartBuilder` by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/26
+* Fall back to OAuth flow when Google token refresh raises `RefreshError` by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/27
+* Replace `CLAUDE.md` with tool-agnostic `AGENTS.md` and clean up `litellm_config.yaml` by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/28
+* Add unit test suite for core, auth, backends, and renderers by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/29
+* Add GitHub Actions workflow to run tests on PRs by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/30
+* Enhance legends with auto-sizing, right-alignment, borders, and adaptive rows by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/31
+* Minor fixes: NaN handling, Python 3.10 metadata, flake8 exclude, cleanup by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/32
+* Add section title and chart grid layouts up to 10 charts (keeping `four_chart` as 1x4 and adding `four_chart_stacked` as 2x2) by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/33
+* Fix Google Sheets `lineStyle.width` integer typing and consolidate `notebooks/demo.py` with randomized Revenue/Cost data by @josephcobb111 in https://github.com/josephcobb111/deckbridge/pull/34
+
+**Full Changelog**: https://github.com/josephcobb111/deckbridge/compare/v0.4.0...v0.5.0
+
+
 ## 0.4.0
 
 ## What's Changed
