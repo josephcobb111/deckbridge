@@ -1,6 +1,6 @@
 [project]
 name = "deckbridge"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 description = "Deck builder for analytics."
 authors = [
     {name = "Joseph Cobb", email = "josephxcobb@gmail.com"}
@@ -9,7 +9,7 @@ classifiers = [
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
 ]
 
 dynamic = ["readme", "version", "dependencies"]

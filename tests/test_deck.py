@@ -2,7 +2,6 @@
 
 from unittest.mock import MagicMock
 
-import pandas as pd
 import pytest
 
 from deckbridge.deck.blocks import ChartBlock
@@ -47,8 +46,8 @@ def test_chart_spec_wide_requires_y_or_series(sample_wide_df):
         ChartSpec("line", sample_wide_df, "quarter")
 
 
-def test_chart_spec_long_pivots_preserves_order_and_marks_missing(sample_long_df):
-    """Long-format ChartSpec pivots data, preserves x order, and preserves missing values."""
+def test_chart_spec_long_pivots_preserves_order_and_replaces_nan(sample_long_df):
+    """Long-format ChartSpec pivots data, preserves x order, and converts NaN to None."""
     spec = ChartSpec(
         "line",
         sample_long_df,
@@ -60,7 +59,7 @@ def test_chart_spec_long_pivots_preserves_order_and_marks_missing(sample_long_df
 
     assert list(spec.data["quarter"]) == ["Q2", "Q1"]
     assert spec.series == [{"column": "A", "name": "A"}, {"column": "B", "name": "B"}]
-    assert pd.isna(spec.data.loc[spec.data["quarter"] == "Q2", "B"].iloc[0])
+    assert spec.data.loc[spec.data["quarter"] == "Q2", "B"].iloc[0] is None
 
 
 def test_chart_spec_long_explicit_series(sample_long_df):
