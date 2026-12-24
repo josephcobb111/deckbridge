@@ -134,6 +134,13 @@ THEME = {
                 "category_axis": {"font_size": 10},
                 "legend": {"font_size": 10},
             },
+            "four_chart_stacked": {
+                "chart_title": {"font_size": 12},
+                "chart_subtitle": {"font_size": 10},
+                "value_axis": {"font_size": 10},
+                "category_axis": {"font_size": 10},
+                "legend": {"font_size": 10},
+            },
             "five_chart": {
                 "chart_title": {"font_size": 12},
                 "chart_subtitle": {"font_size": 10},

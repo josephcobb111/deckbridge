@@ -471,6 +471,12 @@ def main():
     )
 
     deck.add_slide(
+        slide_title="Four Chart Stacked (2x2)",
+        layout="four_chart_stacked",
+        content=_make_grid_content(4),
+    )
+
+    deck.add_slide(
         slide_title="Five Chart Layout (inferred)",
         content=_make_grid_content(5),
     )
