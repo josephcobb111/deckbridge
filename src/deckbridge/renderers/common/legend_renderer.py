@@ -97,7 +97,7 @@ def _estimate_text_width(text, font_size):
     return em_total * (float(font_size) / 72.0) * 1.05
 
 
-def _resolve_legend_config(ctx, slot_key, slot, default_vertical=False):
+def _resolve_legend_config(ctx, slot_key, slot, default_vertical=False, default_border=True):
     """Merge legend styling from defaults, theme slot, and explicit slot keys.
 
     Args:
@@ -106,6 +106,8 @@ def _resolve_legend_config(ctx, slot_key, slot, default_vertical=False):
         slot (dict): Slot definition which may contain legend options.
         default_vertical (bool): When True and ``max_rows`` is unset, stack
             items in a single column by default (used for dash legends).
+        default_border (bool): Default border visibility before theme/slot
+            overrides (True for color legends, False for dash legends).
 
     Returns:
         dict: Resolved legend configuration dictionary.
@@ -113,7 +115,7 @@ def _resolve_legend_config(ctx, slot_key, slot, default_vertical=False):
     style_key = slot.get("style_key", slot_key)
     theme_slot = ctx.theme.get("slots", {}).get(style_key, {})
 
-    config = {**LEGEND_STYLE}
+    config = {**LEGEND_STYLE, "border": default_border}
     for key in LEGEND_STYLE:
         if key in theme_slot:
             config[key] = theme_slot[key]
@@ -499,7 +501,7 @@ def render_dash_legend(ctx, slot_key, slot, slide):
     if not legend:
         return
 
-    config = _resolve_legend_config(ctx, slot_key, slot, default_vertical=True)
+    config = _resolve_legend_config(ctx, slot_key, slot, default_vertical=True, default_border=False)
     layout = _compute_legend_layout(legend, slot, config, config["line_w"], config["line_text_gap"])
 
     if ctx.backend == "pptx":

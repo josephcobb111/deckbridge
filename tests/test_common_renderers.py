@@ -163,18 +163,18 @@ def test_render_legends_pptx_and_gslides(sample_theme):
     assert empty_ctx.create_legend_requests == []
     assert empty_ctx.create_text_requests == []
 
-    # PPTX: 1 border + 3*(rect+text) + 1 border + 2*(line+text) = 12 shapes
+    # PPTX: color (1 border + 3*(rect+text)) + dash (2*(line+text), no border) = 11 shapes
     slide_obj = Presentation().slides.add_slide(Presentation().slide_layouts[6])
     ctx_pptx = RenderContext(backend="pptx", layout_spec=LAYOUTS["one_chart"], theme=sample_theme, slide_obj=slide_obj)
     render_color_legend(ctx_pptx, "color_legend", color_slot, slide_data)
     render_dash_legend(ctx_pptx, "dash_legend", dash_slot, slide_data)
-    assert len(slide_obj.shapes) == 12
+    assert len(slide_obj.shapes) == 11
 
-    # GSlides: 2 border reqs + 3*(createShape+updateShapeProperties) + 2 border reqs + 2*(createLine+updateLineProperties) = 14
+    # GSlides: color (2 border reqs + 3*2) + dash (2*2, no border) = 12
     ctx_gs = RenderContext(backend="gslides", layout_spec=LAYOUTS["one_chart"], theme=sample_theme, page_id="p0")
     render_color_legend(ctx_gs, "color_legend", color_slot, slide_data)
     render_dash_legend(ctx_gs, "dash_legend", dash_slot, slide_data)
-    assert len(ctx_gs.create_legend_requests) == 14
+    assert len(ctx_gs.create_legend_requests) == 12
     assert ctx_gs.create_legend_requests[1]["updateShapeProperties"]["shapeProperties"]["shapeBackgroundFill"] == {
         "propertyState": "NOT_RENDERED"
     }
@@ -262,7 +262,8 @@ def test_legend_config_precedence_and_dash_vertical(sample_theme):
     cfg = _resolve_legend_config(ctx, "color_legend", {"style_key": "color_legend", "align": "center"})
     assert cfg["align"] == "center"
 
-    dash_cfg = _resolve_legend_config(ctx, "dash_legend", {"style_key": "dash_legend"}, default_vertical=True)
+    dash_cfg = _resolve_legend_config(ctx, "dash_legend", {"style_key": "dash_legend"}, default_vertical=True, default_border=False)
+    assert dash_cfg["border"] is False
     dash_layout = _compute_legend_layout(
         [{"name": "Actual"}, {"name": "Forecast"}],
         {"x": 11.0, "y": 1.0, "w": 2.0, "h": 0.8},
@@ -306,4 +307,4 @@ def test_render_slots_dispatches_all_types_and_skips_missing_chart(sample_theme,
 
     compiler.compile.assert_called_once_with(ctx, layout.slots["chart_1"], sample_chart_block, "chart_1", (0, 100))
     assert len(ctx.create_text_requests) > 0
-    assert len(ctx.create_legend_requests) == 8  # 2 borders (4 reqs) + 1 swatch (2) + 1 line (2)
+    assert len(ctx.create_legend_requests) == 6  # color border (2) + 1 swatch (2) + 1 line (2, no border)
