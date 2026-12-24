@@ -15,7 +15,7 @@ requirements:
     - python
     - setuptools
   run:
-    - python>=3.9
+    - python>=3.10
     - google-api-python-client
     - google-auth
     - google-auth-httplib2
