@@ -221,9 +221,10 @@ def test_build_grid_layout_rejects_unsupported_row_count():
 def test_section_title_and_ten_chart_render_pptx(tmp_path, sample_chart_block):
     """New section_title_slide and ten_chart layouts render cleanly to PPTX."""
     deck = Deck()
-    deck.add_slide(layout="section_title_slide", slide_title="Section 1")
+    deck.add_slide(layout="section_title_slide", slide_title="Section 1", section_body="Overview text")
     deck.add_slide(content={f"chart_{i}": sample_chart_block for i in range(1, 11)}, slide_title="10-Up")
 
+    assert deck.slides[0]["section_body"] == "Overview text"
     out_path = tmp_path / "extra_layouts.pptx"
     renderer = PPTXRenderer()
     renderer.theme = deck.config.theme

@@ -68,6 +68,7 @@ class Deck:
         deck_title=None,
         deck_author=None,
         slide_title=None,
+        section_body=None,
         content=None,
         color_legend=None,
         dash_legend=None,
@@ -84,6 +85,7 @@ class Deck:
             deck_title: Title of the overall deck (optional).
             deck_author: Author name for the deck (optional).
             slide_title: Title for the individual slide (optional).
+            section_body: Body text for section title slides (optional).
             content: List of slide content items. If omitted an empty list is
                 used.
             color_legend: List of colour legend entries; defaults to an empty
@@ -103,6 +105,7 @@ class Deck:
                 "deck_title": deck_title,
                 "deck_author": deck_author,
                 "slide_title": slide_title,
+                "section_body": section_body,
                 "content": content or [],
                 "color_legend": color_legend or [],
                 "dash_legend": dash_legend or [],
