@@ -86,11 +86,11 @@ def main():
         chart_type="bar",
         data=wide_df,
         x="month",
-        y=["revenue", "cost"],
+        series=series,
         value_axis_tick_format="$0.0",
         show_data_labels=True,
     )
-    single_series_chart = ChartSpec(chart_type="line", data=wide_df, x="month", y="revenue")
+    single_series_chart = ChartSpec(chart_type="line", data=wide_df, x="month", series=[series[0]])
 
     long_line_chart = ChartSpec(
         chart_type="line",
