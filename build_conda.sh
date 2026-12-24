@@ -1,9 +1,9 @@
-conda create -n conda_build python=3.9 boa conda-build -y
+conda create -n conda_build python=3.10 boa conda-build -y
 conda activate conda_build
 rm -R -f conda-pkg
 mkdir conda-pkg
 conda build conda_recipe/ --output-folder conda-pkg
-conda install -c file://${HOME}/deckbridge/conda-pkg/ deckbridge -y
+conda install -c ./conda-pkg/ deckbridge -y
 conda install pytest pytest-cov flake8 -y
 pytest
 

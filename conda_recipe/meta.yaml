@@ -1,6 +1,6 @@
 package:
   name: deckbridge
-  version: "0.4.0"
+  version: "0.5.0"
 
 source:
   path: ../
@@ -15,7 +15,7 @@ requirements:
     - python
     - setuptools
   run:
-    - python>=3.9
+    - python>=3.10
     - google-api-python-client
     - google-auth
     - google-auth-httplib2
