@@ -8,7 +8,8 @@ import pytest
 from deckbridge.deck.blocks import ChartBlock
 from deckbridge.deck.deck import Deck, DeckConfig
 from deckbridge.deck.specs import ChartSpec, LayoutSpec
-from deckbridge.layouts.registry import LAYOUTS
+from deckbridge.layouts.registry import LAYOUTS, _build_grid_layout
+from deckbridge.renderers.pptx.renderer import PPTXRenderer
 from deckbridge.themes.default import THEME
 from deckbridge.utils import deep_merge
 
@@ -116,8 +117,13 @@ def test_deck_config_defaults_and_custom():
         (None, "title_slide"),
         ({}, "title_slide"),
         ({"chart_1": "b1"}, "one_chart"),
-        ({"chart_1": "b1", "chart_2": "b2"}, "two_chart"),
-        ({"chart_1": "b1", "chart_2": "b2", "chart_3": "b3"}, "three_chart"),
+        ({f"chart_{i}": i for i in range(1, 3)}, "two_chart"),
+        ({f"chart_{i}": i for i in range(1, 4)}, "three_chart"),
+        ({f"chart_{i}": i for i in range(1, 5)}, "four_chart"),
+        ({f"chart_{i}": i for i in range(1, 6)}, "five_chart"),
+        ({f"chart_{i}": i for i in range(1, 7)}, "six_chart"),
+        ({f"chart_{i}": i for i in range(1, 9)}, "eight_chart"),
+        ({f"chart_{i}": i for i in range(1, 11)}, "ten_chart"),
     ],
 )
 def test_deck_infer_layout(content, expected):
@@ -130,8 +136,8 @@ def test_deck_infer_layout(content, expected):
 def test_deck_infer_layout_unsupported_count():
     """Deck raises ValueError for unsupported chart counts."""
     deck = Deck()
-    with pytest.raises(ValueError, match="No default layout for 4 charts"):
-        deck.add_slide(content={"chart_1": 1, "chart_2": 2, "chart_3": 3, "chart_4": 4})
+    with pytest.raises(ValueError, match="No default layout for 7 charts"):
+        deck.add_slide(content={f"chart_{i}": i for i in range(1, 8)})
 
 
 def test_deck_add_slide_and_render():
@@ -149,6 +155,78 @@ def test_deck_add_slide_and_render():
 
 
 def test_layouts_registry_contains_core_layouts():
-    """LAYOUTS registry includes the expected built-in layouts."""
-    assert {"title_slide", "one_chart", "two_chart", "three_chart"}.issubset(LAYOUTS.keys())
+    """LAYOUTS registry includes title slides and all chart layouts up to 10."""
+    expected = {
+        "title_slide",
+        "section_title_slide",
+        "one_chart",
+        "two_chart",
+        "two_chart_stacked",
+        "three_chart",
+        "three_chart_stacked",
+        "four_chart",
+        "five_chart",
+        "six_chart",
+        "eight_chart",
+        "ten_chart",
+    }
+    assert expected.issubset(LAYOUTS.keys())
     assert "chart_1" in LAYOUTS["one_chart"].slots
+
+
+@pytest.mark.parametrize(
+    "layout_name,expected_charts",
+    [
+        ("one_chart", 1),
+        ("two_chart", 2),
+        ("two_chart_stacked", 2),
+        ("three_chart", 3),
+        ("three_chart_stacked", 3),
+        ("four_chart", 4),
+        ("five_chart", 5),
+        ("six_chart", 6),
+        ("eight_chart", 8),
+        ("ten_chart", 10),
+    ],
+)
+def test_chart_grid_layouts_non_overlapping_and_in_bounds(layout_name, expected_charts):
+    """Every chart and chart-title slot stays within content bounds without overlapping."""
+    slots = LAYOUTS[layout_name].slots
+    chart_keys = [f"chart_{i}" for i in range(1, expected_charts + 1)]
+    assert all(k in slots and f"{k}_title" in slots for k in chart_keys)
+
+    rects = [(k, slots[k]["x"], slots[k]["y"], slots[k]["x"] + slots[k]["w"], slots[k]["y"] + slots[k]["h"]) for k in chart_keys]
+    for k, x1, y1, x2, y2 in rects:
+        assert x1 >= 0.5
+        assert x2 <= 13.01
+        assert y1 >= 1.0
+        assert y2 <= 6.86
+        title = slots[f"{k}_title"]
+        assert title["y"] + title["h"] <= y1 + 1e-6
+
+    for i in range(len(rects)):
+        for j in range(i + 1, len(rects)):
+            _, ax1, ay1, ax2, ay2 = rects[i]
+            _, bx1, by1, bx2, by2 = rects[j]
+            overlaps = ax1 < bx2 - 1e-6 and bx1 < ax2 - 1e-6 and ay1 < by2 - 1e-6 and by1 < ay2 - 1e-6
+            assert not overlaps, f"{layout_name} charts {i + 1} and {j + 1} overlap"
+
+
+def test_build_grid_layout_rejects_unsupported_row_count():
+    """_build_grid_layout raises ValueError for unsupported row counts."""
+    with pytest.raises(ValueError, match="Unsupported row count"):
+        _build_grid_layout("bad", rows=4, cols=1)
+
+
+def test_section_title_and_ten_chart_render_pptx(tmp_path, sample_chart_block):
+    """New section_title_slide and ten_chart layouts render cleanly to PPTX."""
+    deck = Deck()
+    deck.add_slide(layout="section_title_slide", slide_title="Section 1")
+    deck.add_slide(content={f"chart_{i}": sample_chart_block for i in range(1, 11)}, slide_title="10-Up")
+
+    out_path = tmp_path / "extra_layouts.pptx"
+    renderer = PPTXRenderer()
+    renderer.theme = deck.config.theme
+    renderer.layouts = deck.config.layouts
+    renderer.render(deck, out_path)
+    assert out_path.is_file()
