@@ -31,12 +31,12 @@ def _generate_mock_data():
 
     long_rows = []
     for quarter in quarters:
-        for series_name in ("pop_one", "pop_two"):
+        for series_name, (low, high) in (("revenue", (20, 80)), ("cost", (5, 40))):
             long_rows.append(
                 {
                     "category": quarter,
                     "series": series_name,
-                    "value": round(rng.uniform(-10, 20), 1),
+                    "value": round(rng.uniform(low, high), 1),
                 }
             )
     long_df = pd.DataFrame(long_rows)
@@ -69,20 +69,16 @@ def main():
     # -----------------------
     # Shared chart specs
     # -----------------------
-    wide_series = [
+    series = [
         {"column": "revenue", "name": "Revenue", "color": "#C00000", "dash_style": "solid", "line_width": 2.25},
         {"column": "cost", "name": "Cost", "color": "#7030A0", "dash_style": "dash", "line_width": 1.5},
-    ]
-    long_series = [
-        {"column": "pop_one", "name": "Population One", "color": "#469990", "dash_style": "solid", "line_width": 2.25},
-        {"column": "pop_two", "name": "Population Two", "color": "#4363D8", "dash_style": "dash", "line_width": 1.5},
     ]
 
     line_chart = ChartSpec(
         chart_type="line",
         data=wide_df,
         x="month",
-        series=wide_series,
+        series=series,
         value_axis_range=(0, 100),
         value_axis_tick_format="$0.0",
     )
@@ -103,7 +99,7 @@ def main():
         y="value",
         data_format="long",
         series_field="series",
-        series=long_series,
+        series=series,
     )
     long_bar_chart = ChartSpec(
         chart_type="bar",
@@ -112,14 +108,14 @@ def main():
         y="value",
         data_format="long",
         series_field="series",
-        series=long_series,
+        series=series,
     )
 
     area_stacked = ChartSpec(
         chart_type="area_stacked",
         data=wide_df,
         x="month",
-        series=wide_series,
+        series=series,
         value_axis_range=(0, 120),
         value_axis_tick_format="$0.0",
     )
@@ -127,7 +123,7 @@ def main():
         chart_type="area_stacked_100",
         data=wide_df,
         x="month",
-        series=wide_series,
+        series=series,
         value_axis_range=(0, 1),
         value_axis_tick_format="0%",
     )
@@ -135,7 +131,7 @@ def main():
         chart_type="bar_stacked",
         data=wide_df,
         x="month",
-        series=wide_series,
+        series=series,
         value_axis_range=(0, 120),
         value_axis_tick_format="$0.0",
     )
@@ -143,7 +139,7 @@ def main():
         chart_type="column_stacked",
         data=wide_df,
         x="month",
-        series=wide_series,
+        series=series,
         value_axis_range=(0, 120),
         value_axis_tick_format="$0.0",
     )
@@ -151,7 +147,7 @@ def main():
         chart_type="scatter",
         data=scatter_df,
         x="x",
-        series=wide_series,
+        series=series,
         value_axis_range=(0, 100),
         value_axis_tick_format="$0.0",
     )
@@ -159,8 +155,6 @@ def main():
     color_legend = [
         {"label": "Revenue", "color": "#C00000"},
         {"label": "Cost", "color": "#7030A0"},
-        {"label": "Population One", "color": "#469990"},
-        {"label": "Population Two", "color": "#4363D8"},
     ]
     dash_legend = [
         {"label": "Revenue", "dash_style": "solid", "color": "#C00000"},
@@ -248,11 +242,6 @@ def main():
     def _build_grid_content(count):
         return {f"chart_{i}": ChartBlock(chart=long_bar_chart if i % 2 == 1 else long_line_chart) for i in range(1, count + 1)}
 
-    gallery_legend = [
-        {"label": "Population One", "color": "#469990"},
-        {"label": "Population Two", "color": "#4363D8"},
-    ]
-
     for title, count, explicit_layout in [
         ("One Chart Layout", 1, None),
         ("Two Chart Layout", 2, None),
@@ -270,7 +259,7 @@ def main():
             layout=explicit_layout,
             slide_title=title,
             content=_build_grid_content(count),
-            color_legend=gallery_legend,
+            color_legend=color_legend,
             notes="Notes:",
         )
 
